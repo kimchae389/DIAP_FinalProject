@@ -1,0 +1,8 @@
+html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+canvas { display: block; }
+.hint {
+  position: fixed; left: 0; right: 0; bottom: 22px; margin: 0;
+  text-align: center; color: rgba(255,255,255,.38);
+  font: 12px/1 Georgia, 'Times New Roman', serif; letter-spacing: .18em;
+  pointer-events: none; user-select: none;
+}

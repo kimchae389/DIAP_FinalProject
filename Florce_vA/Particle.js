@@ -1,42 +1,30 @@
 class Particle {
-  constructor(position) {
-    this.acceleration = createVector(0, 0);
-    this.velocity = createVector(random(-1, 1), random(-1, 0));
+  constructor(position, angle) {
     this.position = position.copy();
-    this.lifespan = 255;
-    this.w = random(1, 10);
-  }
-
-  
-  run() {
-    this.update();
-    this.display();
-  }
-
-  
-  applyForce(aForce) {
-    this.acceleration.add(aForce);
-  }
-
-  
-  update() {
-    this.velocity.add(this.acceleration);
-    this.position.add(this.velocity);
-    this.lifespan -= 6;
-  
+    this.prev = position.copy();
+    this.velocity = p5.Vector.fromAngle(angle).mult(random(2.2, 3.6));
     this.acceleration = createVector(0, 0);
+    this.mass = random(0.8, 1.4);
+    this.lifespan = 255;
   }
 
-  
+  applyForce(f) { this.acceleration.add(p5.Vector.div(f, this.mass)); }
+
+  update() {
+    this.velocity.add(this.acceleration).limit(5);
+    this.prev = this.position.copy();
+    this.position.add(this.velocity);
+    this.acceleration.mult(0);
+    this.lifespan -= 1.1;
+  }
+
+  // 점이 아니라 지난 위치와 이어지는 선을 그려서 꽃잎의 궤적을 남긴다
   display() {
-    stroke(200, this.lifespan);
-    strokeWeight(2);
-    fill(127, this.lifespan);
-    ellipse(this.position.x, this.position.y, this.w, this.w);
+    stroke(255, this.lifespan * 0.55);
+    strokeWeight(0.8);
+    line(this.prev.x, this.prev.y, this.position.x, this.position.y);
   }
 
-  
-  isDead() {
-    return this.lifespan < 0;
-  }
+  run() { this.update(); this.display(); }
+  isDead() { return this.lifespan < 0; }
 }
