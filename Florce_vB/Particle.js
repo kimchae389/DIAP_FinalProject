@@ -1,14 +1,13 @@
-// B 의 Particle = 꽃잎 한 장
 class Particle {
-  constructor(center, angle, ring) {
+  constructor(center, angle, ring, scale = 1) {
     this.ring = ring;
     this.angle = angle;
-    this.home = p5.Vector.add(center, p5.Vector.fromAngle(angle).mult(ring.r * unit()));
+    this.home = p5.Vector.add(center, p5.Vector.fromAngle(angle).mult(ring.r * unit() * scale));
     this.position = this.home.copy();
     this.velocity = createVector(0, 0);
     this.acceleration = createVector(0, 0);
     this.mass = random(0.9, 1.3);
-    this.len = ring.len * unit() * random(0.92, 1.08);
+    this.len = ring.len * unit() * scale * random(0.92, 1.08);
     this.wid = ring.wid * unit();
     this.born = frameCount + ring.delay;   // 바깥쪽 층일수록 늦게 피어난다
     this.open = 0;                         // 0 (봉오리) → 1 (활짝)

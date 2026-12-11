@@ -1,4 +1,3 @@
-// 꽃잎 층 (안쪽 → 바깥쪽). 피보나치 수열 8·13·21장
 const RINGS = [
   { n: 8,  r: 6,  len: 80,  wid: 26, delay: 0 },
   { n: 13, r: 10, len: 120, wid: 34, delay: 50 },
@@ -6,10 +5,10 @@ const RINGS = [
 ];
 
 class ParticleSystem {
-  constructor(position) {
+  constructor(position, scale = 1) {
     this.origin = position.copy();
+    this.scale = scale;
     this.particles = [];
-    this.emptySince = null;
     this.bloom();
   }
 
@@ -19,13 +18,12 @@ class ParticleSystem {
       let ring = RINGS[k];
       for (let i = 0; i < ring.n; i++) {
         let angle = TWO_PI * i / ring.n + k * PI / ring.n;
-        this.particles.push(new Particle(this.origin, angle, ring));
+        this.particles.push(new Particle(this.origin, angle, ring, this.scale));
       }
     }
     this.emptySince = null;
   }
 
-  // who: 'attached' | 'falling' | 생략하면 전체
   applyForce(force, who) {
     for (let p of this.particles) {
       if (who === 'attached' && !p.attached) continue;
@@ -34,7 +32,6 @@ class ParticleSystem {
     }
   }
 
-  // Repeller 에 충분히 밀린 꽃잎은 꽃에서 떨어진다
   applyRepeller(rep) {
     for (let p of this.particles) {
       let f = rep.force(p);
@@ -49,10 +46,8 @@ class ParticleSystem {
       p.run();
       if (p.isDead()) this.particles.splice(i, 1);
     }
-    // 모두 떨어지고 잠시 뒤 다시 개화
-    if (!this.particles.some(p => p.attached)) {
-      if (this.emptySince === null) this.emptySince = frameCount;
-      else if (frameCount - this.emptySince > 120) this.bloom();
+  }
+    isDead(){
+      return this.particles.length === 0;
     }
   }
-}
