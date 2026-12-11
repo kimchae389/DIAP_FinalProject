@@ -1,6 +1,6 @@
 const MAX_LEAVES = 24;
 
-class ParticleSt  {
+class ParticleSystem  {
 constructor() {
     this.particles = []
   }
