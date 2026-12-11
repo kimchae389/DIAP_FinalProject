@@ -16,13 +16,16 @@ function setup() {
 
 function spawnFlower() {
   let scale = random(0.5, 1.0);
-  let margin = 170 * unit()* scale;
-  let pos, tries = 0;
-  do {
-    pos = createVector(random(margin, width - margin), random(margin, height - margin));
-    tries++;
-  } while (tries < 30 && flowers.some(f => p5.Vector.dist(f.origin, pos) < 260 * unit()));
-  flowers.push(new ParticleSystem(pos, scale));
+  let reach = 170 * unit() * scale;   // 이 꽃이 차지하는 반지름
+  for (let tries = 0; tries < 50; tries++) {
+    let pos = createVector(random(reach, width - reach), random(reach, height - reach));
+    // 다른 꽃의 영역과 조금이라도 겹치면 그 자리는 버린다
+    let free = flowers.every(f => p5.Vector.dist(f.origin, pos) > reach + 170 * unit() * f.scale);
+    if (free) {
+      flowers.push(new ParticleSystem(pos, scale));
+      return;
+    }
+  }
 }
 
 function draw() {
@@ -41,12 +44,14 @@ function draw() {
     f.applyRepeller(pusher);
     f.run();
   }
-}
-flowers = flowers.filter(f => !f.isDead());
+
+  flowers = flowers.filter(f => !f.isDead());
+  pusher.show(true);
+  }
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
-  flowers = {};
+  flowers = [];
   spawnFlower();
   pusher.radius = 150 * unit();
 }
