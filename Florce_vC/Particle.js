@@ -109,28 +109,25 @@ class Particle {
     }
   }
 
-  display() {
-    let direction = p5.Vector.sub(
-      this.position,
-      this.base
-    );
+display() {
+  let direction = p5.Vector.sub(this.position, this.base);
+  let len = direction.mag();
 
-    let len = direction.mag();
+  if (len < 2) return;
 
-    if (len < 2) return;
+  push();
+  translate(this.base.x, this.base.y);
+  rotate(direction.heading());
 
-    push();
+  noStroke();
+  fill(255);
 
-    translate(this.base.x, this.base.y);
-    rotate(direction.heading());
+  // 기존에 정상 작동했던 타원형 꽃잎
+  ellipse(len * 0.5, 0, len, len * 0.5);
 
-    // 흰색으로 채워진 작은 꽃잎
-    noStroke();
-    fill(255);
-    ellipse(len * 0.5, 0, len, len * 0.5);
+  pop();
+}
 
-    pop();
-  }
 
   run() {
     this.update();
