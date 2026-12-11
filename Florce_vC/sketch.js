@@ -53,7 +53,7 @@ function mousePressed() {
     held = best;
     held.grab.set(mouseX, mouseY);
     let anchor = best.shown(bestY);
-    let side = mouseX >= anchorx ? 1 : -1;
+    let side = mouseX >= anchor.x ? 1 : -1;
     
     leaf = system.addLeaf(best, bestY, side);
   }
