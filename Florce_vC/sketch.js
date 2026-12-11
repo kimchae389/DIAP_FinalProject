@@ -19,14 +19,22 @@ function buildStems() {
   }
 }
 
+
 function draw() {
   background(0);
 
-  for (let s of stems) { s.update(s === held); s.show(); }
-
+  // 마우스 위치를 먼저 반영
   if (held) {
-    held.grab.lerp(createVector(mouseX, mouseY), 0.35);
-    
+    held.grab.lerp(
+      createVector(mouseX, mouseY),
+      0.35
+    );
+  }
+
+  // 줄기 애니메이션과 당기는 힘
+  for (let s of stems) {
+    s.update(s === held);
+    s.show();
   }
 
   system.applyForce(holdSpring);
@@ -34,6 +42,7 @@ function draw() {
   system.applyForce(resistance);
   system.run();
 }
+
 
 function mousePressed() {
   let best = null
@@ -55,7 +64,7 @@ function mousePressed() {
     let anchor = best.shown(bestY);
     let side = mouseX >= anchor.x ? 1 : -1;
     
-    leaf = system.addLeaf(best, bestY, side);
+    //leaf = system.addLeaf(best, bestY, side);
   }
 }
 

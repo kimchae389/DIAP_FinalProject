@@ -31,28 +31,48 @@ class Stem {
     }
     return best;
   }
- shown(y) {
-    let p = this.point(y);
-    if (this.pull > 0.001) {
-      let w = this.pull * exp(-sq((p.y - this.grab.y) / (140 * unit())));
-      p.lerp(this.grab, w);
-    }
-    return p;
+
+
+
+shown(y) {
+  // 원래의 물결 애니메이션
+  let p = this.point(y);
+
+  if (this.pull > 0.001) {
+    let originalGrab = this.point(this.grab.y);
+
+    let displacement = p5.Vector.sub(
+      this.grab,
+      originalGrab
+    );
+
+    // 당기는 힘이 영향을 주는 범위를 축소
+    let influence = 65 * unit();
+
+    let w = this.pull * exp(
+      -sq((y - this.grab.y) / influence)
+    );
+
+    // 줄기의 원래 움직임에 당기는 힘을 추가
+    p.add(
+      p5.Vector.mult(displacement, w)
+    );
   }
 
-   tangent(y) {
-    return p5.Vector.sub(this.shown(y + 4), this.shown(y - 4)).heading();
-  }
+  return p;
+}
+
 
   show() {
     noFill();
     stroke(255, this.alpha);
     strokeWeight(1);
     beginShape();
+
     for (let y = -10; y <= height + 10; y += 6) {
-      let p = this.point(y);
+      let p = this.shown(y);
       vertex(p.x, p.y);
     }
     endShape();
   }
-}
+  }
