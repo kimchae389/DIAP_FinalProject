@@ -1,11 +1,12 @@
 class Particle {
-  constructor(position, angle) {
+  constructor(position, angle, target) {
     this.position = position.copy();
     this.prev = position.copy();
     this.velocity = p5.Vector.fromAngle(angle).mult(random(2.2, 3.6));
     this.acceleration = createVector(0, 0);
     this.mass = random(0.8, 1.4);
     this.lifespan = 255;
+    this.target = target;   // ← 추가
   }
 
   applyForce(f) { this.acceleration.add(p5.Vector.div(f, this.mass)); }

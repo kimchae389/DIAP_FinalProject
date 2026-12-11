@@ -1,5 +1,4 @@
-// Florce A — 중심에서 출발한 파티클이 클릭한 지점으로 이어지며 추상적인 꽃을 그린다.
-let system, target, resistance, breeze;
+let system, resistance, breeze;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -10,19 +9,17 @@ function setup() {
 }
 
 function draw() {
-  // 배경을 완전히 지우지 않고 살짝만 덮어서 궤적이 천천히 사라지게 한다
   noStroke();
   fill(0, 24);
   rect(0, 0, width, height);
 
-  if (target) {
     system.addParticle();
-    system.applyAttractor(target);
+    system.applyAttractors();
     system.applyForce(resistance);
     system.applyForce(breeze);
     system.run();
-    target.show();
-  }
+    
+    for (let a of system.targets) a.show();
 
   stroke(255);
   strokeWeight(3);
@@ -30,13 +27,11 @@ function draw() {
 }
 
 function mouseClicked() {
-  // 클릭한 곳이 새 Attractor(꽃의 끝점)가 된다
-  target = new Attractor(mouseX, mouseY, { strength: 9, falloff: 1, radius: 99999 });
-  system.emitFor = 260;
+  system.addTarget(new Attractor(mouseX, mouseY, { strength: 9, falloff: 1, radius: 99999 }));
 }
 
 function keyPressed() {
-  if (key === 'c') { background(0); system.particles = []; target = null; }
+  if (key === 'c') { background(0); system.clear(); }
 }
 
 function windowResized() {
