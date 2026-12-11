@@ -31,6 +31,18 @@ class Stem {
     }
     return best;
   }
+ shown(y) {
+    let p = this.point(y);
+    if (this.pull > 0.001) {
+      let w = this.pull * exp(-sq((p.y - this.grab.y) / (140 * unit())));
+      p.lerp(this.grab, w);
+    }
+    return p;
+  }
+
+   tangent(y) {
+    return p5.Vector.sub(this.shown(y + 4), this.shown(y - 4)).heading();
+  }
 
   show() {
     noFill();
@@ -39,11 +51,6 @@ class Stem {
     beginShape();
     for (let y = -10; y <= height + 10; y += 6) {
       let p = this.point(y);
-      if (this.pull > 0.001) {
-        // grab 지점과 높이가 가까운 점일수록 크게 끌려온다
-        let w = this.pull * exp(-sq((p.y - this.grab.y) / (140 * unit())));
-        p.lerp(this.grab, w);
-      }
       vertex(p.x, p.y);
     }
     endShape();

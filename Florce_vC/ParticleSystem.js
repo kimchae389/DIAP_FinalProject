@@ -1,25 +1,20 @@
-class ParticleSystem {
-  constructor(position) {
-    this.origin = position.copy();
-    this.particles = [];
-    this.count = 0;
-  }
+const MAX_LEAVES = 24;
 
-  addParticle(n = 1) {
-    for (let i = 0; i < n; i++) {
-      this.count++;
-      this.particles.push(new Particle(this.origin, this.count * 2.39996 + random(-0.3, 0.3)));
-    }
+class ParticleSt  {
+constructor() {
+    this.particles = []
   }
 
   applyForce(force) {
     for (let p of this.particles) p.applyForce(force.at(p));
   }
 
-  applyRepeller(rep) {
-    for (let p of this.particles) p.applyForce(rep.force(p));
-  }
-
+  addLeaf(stem, y, side) {
+    let p = new Particle(stem, y, side);
+    this.particles.push(p);
+    if (this.particles.length > MAX_LEAVES) this.particles.shift();
+    return p;
+   }
   run() {
     for (let i = this.particles.length - 1; i >= 0; i--) {
       let p = this.particles[i];

@@ -1,18 +1,13 @@
-// Florce C — 구불거리는 줄기를 잡아당기면 그 지점에서 꽃잎이 피어난다.
-let stems = [], system, held = null, anchor;
-let gravity, breeze, resistance, swirl, burst;
+let stems = [], system, held = null, leaf = null;
+let holdSpring, breeze, resistance;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   buildStems();
-  anchor = createVector(width / 2, height / 2);
-  system = new ParticleSystem(anchor);
-
-  gravity = Force.gravity(0.012);
-  breeze = Force.wind(0.03);
-  resistance = Force.drag(0.025);
-  swirl = Force.swirl(anchor, 0.02);   // anchor 를 중심으로 꽃잎이 돌며 펼쳐진다
-  burst = new Repeller(anchor.x, anchor.y, { strength: 160, radius: 180 * unit() });
+  system = new ParticleSystem();
+  holdSpring = Force.spring(0.15, 0.3);
+  breeze = Force.wind(0.4);
+  resistance = Force.drag(0.05);
 }
 
 function buildStems() {
@@ -31,15 +26,10 @@ function draw() {
 
   if (held) {
     held.grab.lerp(createVector(mouseX, mouseY), 0.35);
-    anchor.set(held.grab);
-    system.origin.set(anchor);
-    burst.position.set(anchor);
-    if (frameCount % 2 === 0) system.addParticle(1);
-    system.applyRepeller(burst);   // 피어나는 순간 밖으로 밀어낸다
-    system.applyForce(swirl);
+    leaf.y = held.grab.y;
   }
 
-  system.applyForce(gravity);
+  system.applyForce(holdSpring);
   system.applyForce(breeze);
   system.applyForce(resistance);
   system.run();
@@ -54,15 +44,24 @@ function mousePressed() {
   if (best) {
     held = best;
     held.grab.set(mouseX, mouseY);
-    anchor.set(mouseX, mouseY);
-    system.origin.set(mouseX, mouseY);
-    system.addParticle(14);
+    let side = mouseX >= best.point(mouseY).x ? 1 : -1;
+    leaf = system.addLeaf(best, mouseY, side);
   }
 }
 
-function mouseReleased() { held = null; }
+function mouseReleased() {
+  if (leaf) {
+    leaf.growing = false;
+    if (leaf.grow < 0.05) system.particles.splice(system.particles.indexOf(leaf), 1);
+  }
+  held = null;
+  leaf = null;
+}
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+  held = null;
+  leaf = null;
+  system.particles = [];
   buildStems();
 }
