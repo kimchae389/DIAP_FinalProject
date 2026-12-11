@@ -7,17 +7,16 @@ class Particle {
     this.velocity = createVector(0, 0);
     this.acceleration = createVector(0, 0);
     this.mass = random(0.9, 1.3);
-    this.len = ring.len * unit() * scale * random(0.92, 1.08);
-    this.wid = ring.wid * unit();
-    this.born = frameCount + ring.delay;   // 바깥쪽 층일수록 늦게 피어난다
-    this.open = 0;                         // 0 (봉오리) → 1 (활짝)
-    this.attached = true;                  // 꽃에 붙어 있는가
+    this.len = ring.len *  unit() * scale * random(0.92, 1.08);
+    this.wid =ring.wid * unit() * scale;
+    this.born = frameCount + ring.delay;
+    this.open = 0;
+    this.attached = true;
     this.lifespan = 255;
     this.spin = 0;
     this.seed = random(1000);
   }
 
-  // 꽃잎의 중간 지점. Repeller 는 이 지점을 기준으로 밀어낸다
   get body() {
     return p5.Vector.add(this.position, p5.Vector.fromAngle(this.angle).mult(this.len * this.open * 0.6));
   }

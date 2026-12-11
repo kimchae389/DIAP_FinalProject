@@ -13,7 +13,6 @@ class ParticleSystem {
   }
 
   bloom() {
-    // 바깥 층부터 넣어서 안쪽 꽃잎이 위에 그려지게 한다
     for (let k = RINGS.length - 1; k >= 0; k--) {
       let ring = RINGS[k];
       for (let i = 0; i < ring.n; i++) {
@@ -21,7 +20,6 @@ class ParticleSystem {
         this.particles.push(new Particle(this.origin, angle, ring, this.scale));
       }
     }
-    this.emptySince = null;
   }
 
   applyForce(force, who) {
