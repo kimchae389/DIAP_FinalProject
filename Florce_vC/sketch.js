@@ -26,7 +26,7 @@ function draw() {
 
   if (held) {
     held.grab.lerp(createVector(mouseX, mouseY), 0.35);
-    leaf.y = held.grab.y;
+    
   }
 
   system.applyForce(holdSpring);
@@ -36,24 +36,30 @@ function draw() {
 }
 
 function mousePressed() {
-  let best = null, bestD = 70 * unit();
+  let best = null
+  let bestD = 70 * unit();
+  let bestY = mouseY;
   for (let s of stems) {
     let d = s.distanceTo(mouseX, mouseY);
-    if (d < bestD) { bestD = d; best = s; }
+
+    if (d < bestD) {
+      bestD = d;
+      best = s;
+      bestY = constrain(mouseY, 0, height);
+    }
   }
+
   if (best) {
     held = best;
     held.grab.set(mouseX, mouseY);
-    let side = mouseX >= best.point(mouseY).x ? 1 : -1;
-    leaf = system.addLeaf(best, mouseY, side);
+    let anchor = best.shown(bestY);
+    let side = mouseX >= anchorx ? 1 : -1;
+    
+    leaf = system.addLeaf(best, bestY, side);
   }
 }
 
 function mouseReleased() {
-  if (leaf) {
-    leaf.growing = false;
-    if (leaf.grow < 0.05) system.particles.splice(system.particles.indexOf(leaf), 1);
-  }
   held = null;
   leaf = null;
 }

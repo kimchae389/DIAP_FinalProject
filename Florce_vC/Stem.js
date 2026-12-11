@@ -26,7 +26,7 @@ class Stem {
   distanceTo(mx, my) {
     let best = Infinity;
     for (let y = 0; y <= height; y += 12) {
-      let p = this.point(y);
+      let p = this.shown(y);
       best = min(best, dist(p.x, p.y, mx, my));
     }
     return best;
