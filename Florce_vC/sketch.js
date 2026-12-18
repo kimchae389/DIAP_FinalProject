@@ -34,7 +34,7 @@ function draw() {
     );
 
     // 빠르게 튕기면 해당 줄기의 꽃잎 낙화
-    if (flickSpeed > 20 * unit() && !flicked) {
+    if (flickSpeed > 60 * unit() && !flicked) {
       system.releaseStem(held);
       flicked = true;
     }
