@@ -6,7 +6,11 @@ constructor() {
   }
 
   applyForce(force) {
-    for (let p of this.particles) p.applyForce(force.at(p));
+    for (let p of this.particles) {
+      if (!p.released) {
+        p.applyForce(force.at(p));
+      }
+    }
   }
 
   addLeaf(stem, y, side) {
@@ -15,6 +19,14 @@ constructor() {
     if (this.particles.length > MAX_LEAVES) this.particles.shift();
     return p;
    }
+  
+    releaseStem(stem) {
+    for (let p of this.particles) {
+      if (p.stem === stem && !p.released) {
+        p.release();
+      }
+    }
+  }
   run() {
     for (let i = this.particles.length - 1; i >= 0; i--) {
       let p = this.particles[i];

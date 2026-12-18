@@ -21,7 +21,34 @@ class Particle {
     this.velocity = createVector(0, 0);
     this.acceleration = createVector(0, 0);
     this.mass = 1;
+   
+    this.released = false;
+    this.alpha = 255;
+    this.rotation = random(TWO_PI);
+    this.spin = random(-0.06, 0.06);
   }
+  release() {
+  if (this.released) return;
+
+  let direction = p5.Vector.sub(this.position, this.base);
+
+  if (direction.mag() > 0) {
+    direction.normalize();
+    this.position = p5.Vector.add(
+      this.base,
+      p5.Vector.mult(direction, this.maxLen * this.grow * 0.5)
+    );
+  }
+
+  this.released = true;
+
+  this.velocity.add(
+    createVector(random(-3, 3), random(-6, -2))
+  );
+
+  this.spin = random(-0.12, 0.12);
+}
+
 
   applyForce(f) {
     this.acceleration.add(
@@ -30,6 +57,22 @@ class Particle {
   }
 
   update() {
+    // 분리된 꽃잎은 자유롭게 날아감
+  if (this.released) {
+  this.acceleration.add(
+    createVector(random(-0.025, 0.025), 0.035)
+  );
+
+  this.velocity.add(this.acceleration);
+  this.velocity.mult(0.995);
+  this.position.add(this.velocity);
+
+  this.rotation += this.spin;
+  this.alpha -= 1.5;
+
+  this.acceleration.mult(0);
+  return;
+}
     // 꽃잎 성장
     if (this.growing) {
       this.grow = min(1, this.grow + this.growSpeed);
@@ -116,25 +159,40 @@ display() {
   if (len < 2) return;
 
   push();
-  translate(this.base.x, this.base.y);
-  rotate(direction.heading());
 
-  noStroke();
-  fill(255);
+  if (this.released) {
+    translate(this.position.x, this.position.y);
+    rotate(this.rotation);
 
-  // 기존에 정상 작동했던 타원형 꽃잎
-  ellipse(len * 0.5, 0, len, len * 0.5);
+    noStroke();
+    fill(255, this.alpha);
+    ellipse(0, 0, this.maxLen * this.grow, this.maxLen * this.grow * 0.5);
 
-  pop();
-}
+  } else {
+    translate(this.base.x, this.base.y);
+    rotate(direction.heading());
 
+    noStroke();
+    fill(255);
 
+    ellipse(len * 0.5, 0, len, len * 0.5);
+  }
+
+    pop();
+  }
   run() {
     this.update();
     this.display();
   }
-
   isDead() {
-    return this.y < -80 || this.y > height + 80;
+    if (this.released) {
+      return this.alpha <= 0 ||
+        this.position.y < -100 ||
+        this.position.y > height + 100 ||
+        this.position.x < -100 ||
+        this.position.x > width + 100;
+    }
+
+    return false;
   }
 }
